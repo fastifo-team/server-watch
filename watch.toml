@@ -1,0 +1,71 @@
+# What is watched, and who is told. Copy this file, change the addresses, then:
+#     python3 app.py check watch.toml
+
+[watch]
+company = "Orvane"
+language = "en"                  # of the messages; the pages exist in English and in French
+timezone = "Europe/Paris"
+confirm = 2                      # one failure proves nothing: wait for the second in a row
+remind = 24                      # hours before saying again that something is still down
+reference = "9.9.9.9:53"         # always answers: if it does not, the watch itself is cut off
+page = "https://status.orvane.example/"
+
+[tell]
+# webhook = "https://chat.orvane.example/hooks/…"      # Slack, Mattermost, Google Chat
+
+[tell.email]                     # use a mail server that is not one of those you watch
+host = "smtp.provider.example"
+port = 587
+user = "watch@orvane.example"    # its password goes in the variable WATCH_SMTP_PASSWORD, never here
+from = "watch@orvane.example"
+to = ["it@orvane.example"]
+
+[service.website]
+name = { en = "Website", fr = "Site internet" }
+check = "http"
+url = "https://www.orvane.example/"
+contains = "Orvane"              # a blank page also answers 200
+slow = 3.0                       # seconds
+help = "Put the last version back: “deploy undo” on the web server."
+
+[service.certificate]
+name = { en = "Certificate of the website", fr = "Certificat du site" }
+check = "certificate"
+host = "www.orvane.example"
+days = 14
+
+[service.mail]
+name = { en = "E-mail", fr = "E-mails" }
+check = "port"
+host = "mail.orvane.example"
+port = 587
+greeting = "220"
+
+[service.files]
+name = { en = "Disk of the file server", fr = "Disque du serveur de fichiers" }
+check = "disk"
+server = "watch@files.orvane.example"      # through SSH; leave it out for this machine
+path = "/srv"
+high = 85
+full = 95
+
+[service.backup]
+name = { en = "Backup of the orders", fr = "Sauvegarde des commandes" }
+check = "backup"
+folder = "/srv/backups/orders"
+files = "*.db.gz"
+hours = 26
+restore = "sqlite"               # or a command of yours: ["/usr/local/bin/restore-orders"]
+table = "orders"
+rows = 1000
+
+[service.export]
+name = { en = "Nightly export to the accountant", fr = "Envoi de nuit au comptable" }
+check = "job"                    # the script ends with: touch /var/lib/server-watch/export
+file = "/var/lib/server-watch/export"
+hours = 25
+
+[service.database]
+name = { en = "Database", fr = "Base de données" }
+check = "command"                # any Nagios plugin
+run = ["/usr/lib/nagios/plugins/check_pgsql", "-H", "db.orvane.example"]

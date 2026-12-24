@@ -1,0 +1,36 @@
+[Unit]
+Description=One round of checks of the servers
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=watch
+ExecStart=/usr/bin/python3 /opt/server-watch/app.py check /etc/server-watch.toml --data /var/lib/server-watch --public /var/lib/server-watch/public
+# WATCH_SMTP_PASSWORD=…, in a file that only root can read
+EnvironmentFile=-/etc/server-watch.env
+StateDirectory=server-watch
+TimeoutStartSec=10min
+
+# It only needs to look: it can write nowhere but in its own folder.
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0022
