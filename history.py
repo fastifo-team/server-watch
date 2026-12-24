@@ -31,9 +31,11 @@ def days(incidents: list[Incident], first_seen: int, now: int, count: int, zone:
     result = []
     for ago in range(count - 1, -1, -1):
         day = today - timedelta(days=ago)
-        start, end = midnight(day, zone), min(midnight(day + timedelta(days=1), zone), now)
-        level, seconds = next(((x, s) for x in (DOWN, WARN) if (s := spent(incidents, x, start, end))), ("", 0))
-        result.append((day, "none" if end <= first_seen else level, seconds))
+        start, end = midnight(day, zone), midnight(day + timedelta(days=1), zone)
+        seen = {i.level for i in incidents if i.started < end and (i.ended is None or i.ended > start)}
+        level = next((x for x in (DOWN, WARN) if x in seen), "")  # even for what began this very second
+        end = min(end, now)
+        result.append((day, "none" if end <= first_seen else level, spent(incidents, level, start, end)))
     return result
 
 

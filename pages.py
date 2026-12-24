@@ -147,12 +147,12 @@ def _days(w: Words, name: str, days: list, past: list[Incident]) -> Safe:
     for day, level, seconds in days:
         if level in (DOWN, WARN):
             tip = t("day." + level, lasted=w.duration(seconds))
-            cells.append(tpl('<li class="{l} h{h}" data-tip="{t}"></li>', l=level, h=_height(seconds), t=tip))
+            cells.append(tpl('<i class="{l} h{h}" data-tip="{t}"></i>', l=level, h=_height(seconds), t=tip))
         else:
-            cells.append(Safe('<li class="none"></li>' if level == "none" else "<li></li>"))
+            cells.append(Safe('<i class="none"></i>' if level == "none" else "<i></i>"))
     stops = [i for i in past if i.level == DOWN]
     label = t.count("days.label", len(stops), name=name, days=len(days)) if stops else t("days.none", name=name, days=len(days))
-    return tpl('<ol class="days" role="img" tabindex="0" aria-label="{l}" data-last="{d}">{c}</ol>', l=label, d=days[-1][0], c=cells)
+    return tpl('<div class="days" role="img" tabindex="0" aria-label="{l}" data-last="{d}">{c}</div>', l=label, d=days[-1][0], c=cells)
 
 
 def _legend(t) -> Safe:
@@ -244,7 +244,7 @@ def report(w: Words, conn, settings: Settings, month: str, site: Site) -> Safe:
         tpl(
             """<article class="sheet"><header><p>{company}</p><h1>{month}</h1><p class="lead">{lead}</p></header>
 {felt}{caught}<section><h2>{table}</h2>{legend}<ul>{rows}</ul></section>{plan}</article>
-<nav class="months"><h2>{others_title}</h2>{others}</nav>""",
+<nav class="months" aria-labelledby="others"><h2 id="others">{others_title}</h2>{others}</nav>""",
             company=settings.company, month=month_name(t, month),
             lead=t.count("report.lead", len(felt), lasted=w.duration(lost)) if felt else t("report.quiet"),
             felt=_events(w, "report.felt", felt, settings), caught=_events(w, "report.caught", caught, settings),

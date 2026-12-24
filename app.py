@@ -90,11 +90,11 @@ def make_app(company: demo.Company, conn, secret: bytes, clock: Callable[[], flo
     return app
 
 
-def demonstrate(port: int) -> None:
+def demonstrate(port: int, language: str) -> None:
     with tempfile.TemporaryDirectory() as folder:
         now = int(time.time())
         company, conn = demo.Company(Path(folder), now), store.connect(":memory:", shared=True)
-        demo.fill(conn, now)
+        demo.fill(conn, now, language)
         try:
             web.serve(make_app(company, conn, web.load_secret(Path(folder, "secret.key"))), port)
         finally:
@@ -151,6 +151,7 @@ def note(config: Path, data: Path, public: Path, id: int, text: str) -> bool:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Watches the servers of a small company.")
     parser.add_argument("--port", type=int, default=8000, help="port of the demonstration")
+    parser.add_argument("--lang", choices=list(i18n.LANGUAGES), default="en", help="language of the notes of the demonstration")
     actions = parser.add_subparsers(dest="action")
     for name, about in (("check", "one round of checks"), ("note", "explain an incident")):
         action = actions.add_parser(name, help=about)
@@ -173,7 +174,7 @@ def main() -> None:
             return
     except Mistake as mistake:
         raise SystemExit(str(mistake)) from None
-    demonstrate(options.port)
+    demonstrate(options.port, options.lang)
 
 
 if __name__ == "__main__":

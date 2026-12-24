@@ -21,7 +21,7 @@ Il faut Linux ou un Mac, avec Python 3.11 ou plus récent, et rien d'autre.
 ```bash
 git clone https://github.com/fastifo-team/server-watch.git
 cd server-watch
-python3 app.py
+python3 app.py --lang fr
 ```
 
 Ouvrez ensuite http://127.0.0.1:8000 et cassez un service. Sa ligne passe au rouge, et la page montre le message que l'équipe recevrait. Réparez-le : un deuxième message dit combien de temps la panne a duré.
@@ -84,7 +84,7 @@ Du Python, avec sa seule bibliothèque standard. Le code et ses commentaires son
 | [app.py](app.py), [demo.py](demo.py) | Les commandes, et les serveurs que l'on peut casser |
 | [web.py](web.py), [i18n.py](i18n.py) | La petite base commune à nos démonstrations |
 
-`python3 -m unittest` lance les 69 tests.
+`python3 -m unittest` lance les 70 tests.
 
 ## Contact
 

@@ -84,7 +84,7 @@ Python, with its standard library only.
 | [app.py](app.py), [demo.py](demo.py) | The commands, and the servers that can be broken |
 | [web.py](web.py), [i18n.py](i18n.py) | The small base shared by our demonstrations |
 
-`python3 -m unittest` runs the 69 tests.
+`python3 -m unittest` runs the 70 tests.
 
 ## Contact
 

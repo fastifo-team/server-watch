@@ -32,7 +32,7 @@ function show(line, days, index) {
   var what = document.createElement('strong');
   what.textContent = day.dataset.tip || document.body.dataset[day.className === 'none' ? 'none' : 'fine'];
   tip.textContent = '';
-  tip.append(what, date.toLocaleDateString(document.documentElement.lang, {weekday: 'long', day: 'numeric', month: 'long'}));
+  tip.append(what, date.toLocaleDateString(document.documentElement.lang === 'fr' ? 'fr' : 'en-GB', {weekday: 'long', day: 'numeric', month: 'long'}));
   document.body.append(tip);
   day.classList.add('here');
   var box = day.getBoundingClientRect();
@@ -46,6 +46,12 @@ document.querySelectorAll('.days').forEach(function (line) {
   var last = days.length - 1;
   var index = last;
 
+  function first() { // a phone only shows the last days
+    var shown = 0;
+    while (shown < last && !days[shown].offsetWidth) shown++;
+    return shown;
+  }
+
   function go(wanted) {
     index = wanted;
     show(line, days, index);
@@ -53,7 +59,9 @@ document.querySelectorAll('.days').forEach(function (line) {
 
   ['pointermove', 'pointerdown'].forEach(function (name) {
     line.addEventListener(name, function (event) {
-      if (days.indexOf(event.target) >= 0) go(days.indexOf(event.target));
+      var pointed = first(); // the last day that begins before the pointer: there are gaps between them
+      while (pointed < last && days[pointed + 1].getBoundingClientRect().left <= event.clientX) pointed++;
+      go(pointed);
     });
   });
   line.addEventListener('pointerleave', hide);
@@ -62,11 +70,9 @@ document.querySelectorAll('.days').forEach(function (line) {
     if (!document.querySelector('.here')) go(last);
   });
   line.addEventListener('keydown', function (event) {
-    var first = 0;
-    while (first < last && !days[first].offsetWidth) first++; // a phone only shows the last days
-    var wanted = {ArrowLeft: index - 1, ArrowRight: index + 1, Home: first, End: last}[event.key];
+    var wanted = {ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: last}[event.key];
     if (wanted === undefined) return;
     event.preventDefault();
-    go(Math.max(first, Math.min(last, wanted)));
+    go(Math.max(first(), Math.min(last, wanted)));
   });
 });

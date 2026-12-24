@@ -218,6 +218,11 @@ class History(unittest.TestCase):
         now = self.at(2026, 11, 3, 9, 30)
         self.assertEqual(history.days([incident(now - 900, None)], 0, now, 1, self.zone)[0][1:], (DOWN, 900))
 
+    def test_what_has_just_begun_shows_at_once(self):
+        now = self.at(2026, 11, 3, 9, 30)
+        past = [incident(now - 7200, now, WARN), incident(now, None)]
+        self.assertEqual([day[1:] for day in history.days(past, 0, now, 2, self.zone)], [("", 0), (DOWN, 0)])
+
     def test_days_before_the_watch_began_are_not_called_good(self):
         now, first = self.at(2026, 11, 3, 9, 30), self.at(2026, 11, 2, 15, 0)
         self.assertEqual([level for _, level, _ in history.days([], first, now, 3, self.zone)], ["none", "", ""])

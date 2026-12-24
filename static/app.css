@@ -63,12 +63,12 @@ section.now .warn .icon { background: var(--watch); }
 .figure { text-align: right; font-variant-numeric: tabular-nums; }
 .line .plain { width: 100%; min-height: 44px; padding-inline: 8px; }
 .days, .ticks { display: flex; align-items: flex-end; gap: 2px; }
-.days li, .ticks li { position: relative; flex: 1 1 0; }
+.days i, .ticks li { position: relative; flex: 1 1 0; }
 .ticks { grid-column: 2; height: 22px; color: var(--soft); font-size: 14px; white-space: nowrap; }
 .days { height: 46px; }
 .ticks .today { display: flex; justify-content: flex-end; }
-.days li { height: 100%; border-radius: 3px; }
-.days li::before { content: ""; position: absolute; inset: auto 0 0; height: 4px; border-radius: 2px; background: var(--fine); box-shadow: var(--glow); }
+.days i { height: 100%; border-radius: 3px; }
+.days i::before { content: ""; position: absolute; inset: auto 0 0; height: 4px; border-radius: 2px; background: var(--fine); box-shadow: var(--glow); }
 .days .none::before { background: var(--none); box-shadow: none; }
 .days .warn::before { height: 11px; background: var(--watch); box-shadow: none; }
 .days .down::before { border-radius: 3px 3px 1px 1px; background: var(--stop); box-shadow: none; }
@@ -126,7 +126,7 @@ section.now .warn .icon { background: var(--watch); }
   .hint { grid-row: auto; }
 }
 @media (max-width: 700px) {
-  .now .days li:nth-child(-n+60) { display: none; }
+  .now .days i:nth-child(-n+60) { display: none; }
   .wide { display: none; }
   .narrow { display: inline; }
   .days { height: 34px; }
@@ -143,5 +143,5 @@ section.now .warn .icon { background: var(--watch); }
   main { width: auto; padding: 0; }
   .sheet { max-width: none; padding: 0; box-shadow: none; }
   .sheet li { break-inside: avoid; }
-  .days li::before, .legend i, .past h3::before { print-color-adjust: exact; }
+  .days i::before, .legend i, .past h3::before { print-color-adjust: exact; }
 }

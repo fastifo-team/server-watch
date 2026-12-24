@@ -299,7 +299,7 @@ class Texts(unittest.TestCase):
         store.open_incident(conn, "site", Result(DOWN, "net.refused"), NOW - 7200, NOW, NOW - 3600)
         page = pages.status(self.words(), conn, settings.read(content), pages.FILES)
         self.assertIn("95.83% available", page)
-        self.assertEqual(page.count('<li class="none">'), 88)
+        self.assertEqual(page.count('<i class="none">'), 88)
 
     def test_availability_is_never_rounded_up(self):
         self.assertEqual([pages.share(self.words(), x) for x in (100, 99.996, 99.9)], ["100", "99.99", "99.90"])
