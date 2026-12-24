@@ -6,21 +6,28 @@ on:
 permissions:
   contents: read
 jobs:
-  python:
+  linux:
     strategy:
       fail-fast: false
       matrix:
-        system: [ubuntu-latest]
         python: ["3.11", "3.13", "3.14", "3.15"]
-        zone: [Europe/Paris]
-        include:
-          - {system: macos-latest, python: "3.14"}
-    runs-on: ${{ matrix.system }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
-      TZ: ${{ matrix.zone }}
+      TZ: Europe/Paris
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
+      - run: python -m unittest
+  mac:
+    if: ${{ !github.event.repository.private }}  # free for a public repository only
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
       - run: python -m unittest
