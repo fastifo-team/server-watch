@@ -95,12 +95,10 @@ class Web(unittest.TestCase):
         self.assertLess(time.monotonic() - started, 0.5)
 
     def test_nobody_answers(self):
-        with socket.socket() as busy:  # taken, but not listening
-            busy.bind(("127.0.0.1", 0))
-            address = busy.getsockname()
-            self.assertEqual(probes.http("http://%s:%d/" % address).key, "net.refused")
-            self.assertEqual(probes.port(*address).key, "net.refused")
-            self.assertFalse(probes.reachable("%s:%d" % address))
+        closed = 1  # a port that nothing uses
+        self.assertEqual(probes.http(f"http://127.0.0.1:{closed}/").key, "net.refused")
+        self.assertEqual(probes.port("127.0.0.1", closed).key, "net.refused")
+        self.assertFalse(probes.reachable(f"127.0.0.1:{closed}"))
         self.assertTrue(probes.reachable(f"127.0.0.1:{self.server.server_port}"))
 
     def test_a_name_that_no_longer_exists(self):

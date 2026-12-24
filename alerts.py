@@ -77,7 +77,9 @@ def send_email(options: dict, subject: str, body: str) -> None:
     message["From"], message["To"], message["Subject"] = options["from"], ", ".join(to), subject
     message["Date"], message["Message-ID"] = formatdate(localtime=True), make_msgid(domain=options["from"].split("@")[-1])
     message.set_content(body)
-    with smtplib.SMTP(options["host"], options.get("port", 587), timeout=15) as smtp:
+    # An alert must not wait: without `local_hostname`, Python asks the network for the name of this machine,
+    # which takes half a minute on some Macs, or when it is the network that is down.
+    with smtplib.SMTP(options["host"], options.get("port", 587), local_hostname="[127.0.0.1]", timeout=15) as smtp:
         if options.get("tls", True):
             smtp.starttls(context=ssl.create_default_context())
         if options.get("user"):

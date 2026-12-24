@@ -164,7 +164,8 @@ class Messages(Case):
         self.assertEqual(alerts.deliver(self.conn, ways, START + 120), 0)
         self.assertEqual((mail.call_args.args[0], len(said)), ("Alert: Disk", 2))
 
-    def test_an_email_really_goes_through_a_mail_server(self):
+    @mock.patch("socket.getfqdn", side_effect=AssertionError("this question can take half a minute"))
+    def test_an_email_really_goes_through_a_mail_server(self, _):
         received = []
 
         class Smtp(socketserver.StreamRequestHandler):
@@ -179,6 +180,7 @@ class Messages(Case):
                     self.wfile.write(b"221 bye\r\n" if line.upper() == "QUIT" else b"250 ok\r\n")
 
         with socketserver.ThreadingTCPServer(("127.0.0.1", 0), Smtp) as server:
+            server.daemon_threads = True  # a failure here must not wait for the other side
             threading.Thread(target=server.serve_forever, args=(0.02,), daemon=True).start()
             options = {"host": "127.0.0.1", "port": server.server_address[1], "from": "watch@orvane.example",
                        "to": ["a@orvane.example", "b@orvane.example"]}
