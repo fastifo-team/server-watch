@@ -50,6 +50,13 @@ SERVICES = {
 HOUR, DAY = 3600, 86400
 
 
+class LocalServer(ThreadingHTTPServer):
+    def server_bind(self) -> None:
+        """Python would ask the network for the name of this machine: some Macs take half a minute to answer."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 class Company:
     """The servers of Orvane, on this machine. `broken` holds the names of those that no longer work."""
 
@@ -165,7 +172,7 @@ class _Site:
 
     def start(self) -> None:
         if not self.server:
-            self.server = ThreadingHTTPServer(("127.0.0.1", self.port), self.handler)
+            self.server = LocalServer(("127.0.0.1", self.port), self.handler)
             self.port = self.server.server_port
             threading.Thread(target=self.server.serve_forever, args=(0.05,), daemon=True).start()
 

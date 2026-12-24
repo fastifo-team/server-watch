@@ -11,10 +11,11 @@ import tempfile
 import threading
 import time
 import unittest
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from unittest import mock
 
+import demo
 import probes
 from probes import DOWN, UP, WARN, Result
 
@@ -42,7 +43,7 @@ class Pages(BaseHTTPRequestHandler):
         pass
 
 
-class Quiet(ThreadingHTTPServer):
+class Quiet(demo.LocalServer):
     daemon_threads = True
 
     def handle_error(self, request, client_address):
